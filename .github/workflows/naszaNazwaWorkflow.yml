@@ -1,0 +1,52 @@
+name: Build Executables Workflow
+
+on:
+  push:
+    branches:
+      - master
+      - main
+  schedule:
+    # Uruchomienie raz w tygodniu (np. w każdą niedzielę o północy UTC)
+    - cron: '0 0 * * 0'
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Build PyInstaller Executables
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v3
+
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.10'
+
+      - name: Install dependencies
+        shell: powershell
+        run: |
+          ./installResources.ps1
+
+      - name: Build CLI executable
+        shell: powershell
+        run: |
+          pyinstaller --onefile converter_cli.py
+
+      - name: Build GUI executable
+        shell: powershell
+        run: |
+          pyinstaller --onefile --noconsole converter_gui.py
+
+      - name: Upload CLI Artifact
+        uses: actions/upload-artifact@v3
+        with:
+          name: converter-cli
+          path: dist/converter_cli.exe
+
+      - name: Upload GUI Artifact
+        uses: actions/upload-artifact@v3
+        with:
+          name: converter-gui
+          path: dist/converter_gui.exe
