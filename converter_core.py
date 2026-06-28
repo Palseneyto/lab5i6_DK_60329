@@ -37,3 +37,45 @@ def save_yaml(data, file_path: str):
             yaml.safe_dump(data, f, default_flow_style=False, sort_keys=False, allow_unicode=True)
     except Exception as e:
         raise ConversionError(f"Error writing YAML file {os.path.basename(file_path)}: {str(e)}")
+
+import xml.etree.ElementTree as ET
+
+def _element_to_dict(element: ET.Element):
+    children = list(element)
+    if not children:
+        text = element.text
+        if text is None:
+            return None
+        text = text.strip()
+        if text.lower() == "true":
+            return True
+        if text.lower() == "false":
+            return False
+        try:
+            if "." in text:
+                return float(text)
+            return int(text)
+        except ValueError:
+            return text
+
+    child_dict = {}
+    for child in children:
+        child_val = _element_to_dict(child)
+        if child.tag in child_dict:
+            if isinstance(child_dict[child.tag], list):
+                child_dict[child.tag].append(child_val)
+            else:
+                child_dict[child.tag] = [child_dict[child.tag], child_val]
+        else:
+            child_dict[child.tag] = child_val
+    return child_dict
+
+def load_xml(file_path: str):
+    try:
+        tree = ET.parse(file_path)
+        root = tree.getroot()
+        return {root.tag: _element_to_dict(root)}
+    except ET.ParseError as e:
+        raise ConversionError(f"XML syntax error in {os.path.basename(file_path)}: {str(e)}")
+    except Exception as e:
+        raise ConversionError(f"Error reading XML file {os.path.basename(file_path)}: {str(e)}")
