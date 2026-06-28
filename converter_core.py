@@ -12,3 +12,10 @@ def load_json(file_path: str):
         raise ConversionError(f"JSON syntax error in {os.path.basename(file_path)} at line {e.lineno}, column {e.colno}: {e.msg}")
     except Exception as e:
         raise ConversionError(f"Error reading JSON file {os.path.basename(file_path)}: {str(e)}")
+
+def save_json(data, file_path: str):
+    try:
+        with open(file_path, 'w', encoding='utf-8') as f:
+            json.dump(data, f, indent=4, ensure_ascii=False)
+    except Exception as e:
+        raise ConversionError(f"Error writing JSON file {os.path.basename(file_path)}: {str(e)}")
