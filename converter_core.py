@@ -30,3 +30,10 @@ def load_yaml(file_path: str):
         raise ConversionError(f"YAML syntax error in {os.path.basename(file_path)}: {str(e)}")
     except Exception as e:
         raise ConversionError(f"Error reading YAML file {os.path.basename(file_path)}: {str(e)}")
+
+def save_yaml(data, file_path: str):
+    try:
+        with open(file_path, 'w', encoding='utf-8') as f:
+            yaml.safe_dump(data, f, default_flow_style=False, sort_keys=False, allow_unicode=True)
+    except Exception as e:
+        raise ConversionError(f"Error writing YAML file {os.path.basename(file_path)}: {str(e)}")
