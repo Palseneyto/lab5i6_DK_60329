@@ -19,3 +19,14 @@ def save_json(data, file_path: str):
             json.dump(data, f, indent=4, ensure_ascii=False)
     except Exception as e:
         raise ConversionError(f"Error writing JSON file {os.path.basename(file_path)}: {str(e)}")
+
+import yaml
+
+def load_yaml(file_path: str):
+    try:
+        with open(file_path, 'r', encoding='utf-8') as f:
+            return yaml.safe_load(f)
+    except yaml.YAMLError as e:
+        raise ConversionError(f"YAML syntax error in {os.path.basename(file_path)}: {str(e)}")
+    except Exception as e:
+        raise ConversionError(f"Error reading YAML file {os.path.basename(file_path)}: {str(e)}")
